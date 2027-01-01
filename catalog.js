@@ -7,9 +7,12 @@ function filter() {
   const words = plain(form.q.value).split(" ").filter(Boolean), tone = form.tone.value, service = form.service.value;
   let pieces = 0, sheets = 0;
   for (const link of links) {
-    const tones = link.dataset.tones.split(" ");
+    const tones = link.dataset.tones.split(" "), section = link.closest("section").dataset.service;
+    const matchesService = !service || section === service ||
+      (service === "divine-liturgy" && (section.startsWith("Liturgy: ") || section === "Liturgy of St. James")) ||
+      (service === "chrysostom" && section.startsWith("Liturgy: ") && !link.dataset.liturgy);
     link.hidden = !(words.every(w => link.find.includes(" " + w)) && (!tone || tones.includes(tone)) &&
-      (!service || link.closest("section").dataset.service === service));
+      matchesService);
   }
   for (const item of list.querySelectorAll("li")) {
     const shown = item.querySelectorAll("a:not([hidden])").length;
